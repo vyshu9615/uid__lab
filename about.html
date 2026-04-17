@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — QuickPay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>if(localStorage.getItem("loggedIn")!=="true") window.location.href="login.html";</script>
+
+<nav>
+  <a class="nav-logo" href="index.html">⚡ <span>Quick</span>Pay</a>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">🏠 Home</a></li>
+    <li><a href="payment.html">💳 Payment</a></li>
+    <li><a href="transactions.html">📜 History</a></li>
+    <li><a href="about.html" class="active">ℹ️ About</a></li>
+    <li><a href="contact.html">📞 Contact</a></li>
+    <li><a href="#" class="nav-logout" onclick="logout()">🚪 Logout</a></li>
+  </ul>
+</nav>
+
+<div class="main-container" style="align-items:flex-start;padding:40px 20px;">
+  <div class="glass-card" style="max-width:560px;">
+
+    <div style="font-size:2.5rem;margin-bottom:12px;">⚡</div>
+    <h2>About QuickPay</h2>
+    <p class="card-subtitle">A modern digital payment simulation platform</p>
+
+    <p style="color:var(--text-secondary);font-size:.9rem;line-height:1.7;margin-bottom:20px;">
+      QuickPay is a web-based payment system designed to demonstrate real-world digital transaction flows —
+      featuring UPI QR payments, debit/credit card processing, live balance tracking, and a full transaction ledger.
+    </p>
+
+    <div class="divider">Core Features</div>
+
+    <ul class="feature-list">
+      <li><span class="feat-icon">🔒</span><div><strong>Secure Authentication</strong><div style="font-size:.8rem;color:var(--text-muted);">Hashed passwords, session management via localStorage</div></div></li>
+      <li><span class="feat-icon">📱</span><div><strong>UPI QR Payments</strong><div style="font-size:.8rem;color:var(--text-muted);">Live QR generation via QR Server API</div></div></li>
+      <li><span class="feat-icon">💳</span><div><strong>Card Payments</strong><div style="font-size:.8rem;color:var(--text-muted);">Full card validation with Luhn-style checks</div></div></li>
+      <li><span class="feat-icon">📊</span><div><strong>Transaction History</strong><div style="font-size:.8rem;color:var(--text-muted);">Real-time ledger with search, filter, and stats</div></div></li>
+      <li><span class="feat-icon">📞</span><div><strong>Support System</strong><div style="font-size:.8rem;color:var(--text-muted);">Complaint submission with admin review panel</div></div></li>
+      <li><span class="feat-icon">📱</span><div><strong>Fully Responsive</strong><div style="font-size:.8rem;color:var(--text-muted);">Optimised for mobile, tablet, and desktop</div></div></li>
+    </ul>
+
+    <div class="divider">Tech Stack</div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+      <span class="badge badge-blue">HTML5</span>
+      <span class="badge badge-purple">CSS3 / Glassmorphism</span>
+      <span class="badge badge-green">Vanilla JavaScript</span>
+      <span class="badge badge-blue">LocalStorage API</span>
+      <span class="badge badge-purple">QR Server API</span>
+    </div>
+
+    <div style="margin-top:24px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:16px;text-align:center;">
+      <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:4px;">Version</div>
+      <div style="font-family:var(--font-head);font-weight:700;font-size:1.1rem;">QuickPay v2.0</div>
+      <div style="font-size:.78rem;color:var(--text-muted);margin-top:2px;">© 2026 QuickPay</div>
+    </div>
+  </div>
+</div>
+
+<footer>© 2026 QuickPay — Fast. Secure. Simple.</footer>
+<script>
+  function toggleMenu() { document.getElementById('navLinks').classList.toggle('open'); }
+  function logout() { localStorage.removeItem("loggedIn"); window.location.href = "login.html"; }
+</script>
+</body>
+</html>

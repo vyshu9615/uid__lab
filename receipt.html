@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receipt — QuickPay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>if(localStorage.getItem("loggedIn")!=="true") window.location.href="login.html";</script>
+
+<nav>
+  <a class="nav-logo" href="index.html">⚡ <span>Quick</span>Pay</a>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">🏠 Home</a></li>
+    <li><a href="payment.html">💳 Payment</a></li>
+    <li><a href="transactions.html">📜 History</a></li>
+    <li><a href="#" class="nav-logout" onclick="logout()">🚪 Logout</a></li>
+  </ul>
+</nav>
+
+<div class="main-container">
+  <div class="glass-card" style="max-width:400px;text-align:center;" id="receiptCard">
+    <!-- dynamically filled -->
+  </div>
+</div>
+
+<footer>© 2026 QuickPay</footer>
+
+<script>
+  function toggleMenu() { document.getElementById('navLinks').classList.toggle('open'); }
+  function logout() { localStorage.removeItem("loggedIn"); window.location.href = "login.html"; }
+
+  const txns = JSON.parse(localStorage.getItem("txn")) || [];
+  const card = document.getElementById('receiptCard');
+
+  if (txns.length === 0) {
+    card.innerHTML = `<div class="empty-state"><span class="empty-icon">🧾</span><div>No receipt available</div><a href="payment.html"><button class="btn btn-primary" style="width:auto;margin:16px auto 0;padding:10px 24px;">Make a Payment</button></a></div>`;
+  } else {
+    const last = txns[txns.length - 1];
+    card.innerHTML = `
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--accent-3));border-radius:16px 16px 0 0;"></div>
+      <span style="font-size:3rem;display:block;margin-bottom:12px;animation:bounceIn .5s ease both;">✅</span>
+      <h2 style="font-family:var(--font-head);margin-bottom:4px;">Payment Receipt</h2>
+      <p style="color:var(--text-secondary);font-size:.85rem;margin-bottom:24px;">Transaction Confirmed</p>
+
+      <div style="background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:20px;text-align:left;margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--glass-border);">
+          <span style="color:var(--text-muted);font-size:.82rem;">Transaction ID</span>
+          <code style="color:var(--accent);font-size:.78rem;">${last.id || '—'}</code>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--glass-border);">
+          <span style="color:var(--text-muted);font-size:.82rem;">Amount Paid</span>
+          <span style="font-weight:700;font-size:1.1rem;color:var(--text-primary);">₹${last.amount.toLocaleString('en-IN')}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--glass-border);">
+          <span style="color:var(--text-muted);font-size:.82rem;">Method</span>
+          <span class="badge ${last.method==='UPI'?'badge-blue':'badge-purple'}">${last.method}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--glass-border);">
+          <span style="color:var(--text-muted);font-size:.82rem;">Remaining Balance</span>
+          <span style="color:var(--accent-3);font-weight:600;">₹${(last.balance||0).toLocaleString('en-IN')}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;">
+          <span style="color:var(--text-muted);font-size:.82rem;">Date & Time</span>
+          <span style="font-size:.8rem;color:var(--text-secondary);">${last.date}</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;">
+        <a href="payment.html" style="flex:1;"><button class="btn btn-ghost">💳 New Payment</button></a>
+        <a href="transactions.html" style="flex:1;"><button class="btn btn-primary">📜 All History</button></a>
+      </div>
+    `;
+  }
+</script>
+</body>
+</html>

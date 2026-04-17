@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — QuickPay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<script>if(localStorage.getItem("loggedIn")!=="true") window.location.href="login.html";</script>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a class="nav-logo" href="index.html">⚡ <span>Quick</span>Pay</a>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html" class="active">🏠 Home</a></li>
+    <li><a href="payment.html">💳 Payment</a></li>
+    <li><a href="transactions.html">📜 History</a></li>
+    <li><a href="about.html">ℹ️ About</a></li>
+    <li><a href="contact.html">📞 Contact</a></li>
+    <li><a href="#" class="nav-logout" onclick="logout()">🚪 Logout</a></li>
+  </ul>
+</nav>
+
+<!-- MAIN -->
+<div class="main-container">
+  <div class="glass-card home-hero" style="max-width:500px;text-align:center;">
+
+    <div id="greetIcon" style="font-size:3rem;margin-bottom:12px;">⚡</div>
+    <h1 id="welcomeMsg" style="font-family:var(--font-head);font-size:clamp(1.6rem,4vw,2.4rem);font-weight:700;letter-spacing:-0.03em;margin-bottom:6px;">Welcome back!</h1>
+    <p id="welcomeSub" style="color:var(--text-secondary);font-size:.9rem;margin-bottom:24px;">Your financial hub, ready to go.</p>
+
+    <!-- Balance -->
+    <div style="display:flex;justify-content:center;margin-bottom:24px;">
+      <div class="balance-pill" id="balancePill">
+        💰 Loading…
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <a href="payment.html" class="action-card">
+        <span class="action-icon">💳</span>
+        <span class="action-label">Make Payment</span>
+      </a>
+      <a href="transactions.html" class="action-card">
+        <span class="action-icon">📜</span>
+        <span class="action-label">Transaction History</span>
+      </a>
+      <a href="about.html" class="action-card">
+        <span class="action-icon">ℹ️</span>
+        <span class="action-label">About QuickPay</span>
+      </a>
+      <a href="contact.html" class="action-card">
+        <span class="action-icon">📞</span>
+        <span class="action-label">Support</span>
+      </a>
+    </div>
+
+    <!-- Last Txn -->
+    <div id="lastTxnWrap" style="margin-top:20px;display:none;">
+      <div class="divider">Last Transaction</div>
+      <div id="lastTxn" style="background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:14px;font-size:.875rem;text-align:left;"></div>
+    </div>
+  </div>
+</div>
+
+<footer>© 2026 QuickPay — Fast. Secure. Simple.</footer>
+
+<script>
+  // Greeting
+  const user = localStorage.getItem("user") || "User";
+  const bal  = parseInt(localStorage.getItem("balance")) || 5000;
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
+
+  document.getElementById('welcomeMsg').textContent = greet + ', ' + user + '!';
+  document.getElementById('balancePill').innerHTML = '💰 Balance: ₹' + bal.toLocaleString('en-IN');
+
+  // Last transaction
+  const txns = JSON.parse(localStorage.getItem("txn")) || [];
+  if (txns.length > 0) {
+    const last = txns[txns.length - 1];
+    document.getElementById('lastTxnWrap').style.display = 'block';
+    document.getElementById('lastTxn').innerHTML =
+      `<div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:600;">₹${last.amount.toLocaleString('en-IN')}</div>
+          <div style="color:var(--text-muted);font-size:.78rem;">${last.method} • ${last.date}</div>
+        </div>
+        <span class="badge badge-green">Success</span>
+      </div>`;
+  }
+
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+
+  function logout() {
+    localStorage.removeItem("loggedIn");
+    window.location.href = "login.html";
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — QuickPay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>if(localStorage.getItem("loggedIn")!=="true") window.location.href="login.html";</script>
+
+<nav>
+  <a class="nav-logo" href="index.html">⚡ <span>Quick</span>Pay</a>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">🏠 Home</a></li>
+    <li><a href="payment.html">💳 Payment</a></li>
+    <li><a href="transactions.html">📜 History</a></li>
+    <li><a href="contact.html">📞 Contact</a></li>
+    <li><a href="#" class="nav-logout" onclick="logout()">🚪 Logout</a></li>
+  </ul>
+</nav>
+
+<div class="main-container" style="align-items:flex-start;padding:40px 20px;">
+  <div class="glass-card admin-card" style="max-width:680px;">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:6px;">
+      <div>
+        <h2>📩 Support Inbox</h2>
+        <p class="card-subtitle" style="margin:0;">All user complaints and queries</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="badge badge-blue" id="countBadge">0 complaints</span>
+        <button class="btn btn-danger btn-sm" onclick="clearComplaints()">🗑 Clear All</button>
+      </div>
+    </div>
+
+    <div class="divider" style="margin:16px 0;"></div>
+
+    <div id="complaintList"></div>
+
+  </div>
+</div>
+
+<footer>© 2026 QuickPay</footer>
+
+<script>
+  function toggleMenu() { document.getElementById('navLinks').classList.toggle('open'); }
+  function logout() { localStorage.removeItem("loggedIn"); window.location.href = "login.html"; }
+
+  function render() {
+    const data = JSON.parse(localStorage.getItem("complaints")) || [];
+    const list = document.getElementById('complaintList');
+    document.getElementById('countBadge').textContent = data.length + ' complaint' + (data.length !== 1 ? 's' : '');
+
+    if (data.length === 0) {
+      list.innerHTML = `<div class="empty-state"><span class="empty-icon">📭</span><div style="font-weight:600;margin-bottom:6px;">No complaints yet</div><div style="font-size:.85rem;">Complaints submitted via the Contact page appear here.</div></div>`;
+      return;
+    }
+
+    list.innerHTML = [...data].reverse().map((c, i) => `
+      <div class="complaint-item">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+          <div>
+            <div class="complaint-name">👤 ${c.name}</div>
+            <div class="complaint-email">✉️ ${c.email}</div>
+          </div>
+          <span class="badge badge-purple">Ticket #${data.length - i}</span>
+        </div>
+        <div class="complaint-msg" style="margin-top:10px;padding:10px;background:rgba(255,255,255,0.04);border-radius:6px;border-left:3px solid var(--accent);">
+          ${c.issue}
+        </div>
+        <div class="complaint-date">🕒 ${c.date}</div>
+      </div>
+    `).join('');
+  }
+
+  function clearComplaints() {
+    if (!confirm('Clear all complaints? This cannot be undone.')) return;
+    localStorage.removeItem("complaints");
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — QuickPay</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .login-wrap { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; position: relative; z-index: 1; }
+    .login-hero {
+      display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+      padding: 60px; gap: 24px;
+      border-right: 1px solid var(--glass-border);
+      background: rgba(255,255,255,0.02);
+    }
+    .login-hero h1 { font-family: var(--font-head); font-size: clamp(2rem,4vw,3.2rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; }
+    .login-hero h1 span { color: var(--accent); }
+    .login-hero p { color: var(--text-secondary); font-size: 1rem; max-width: 340px; line-height: 1.65; }
+    .hero-features { display: flex; flex-direction: column; gap: 12px; }
+    .hero-feat { display: flex; align-items: center; gap: 12px; font-size: 0.875rem; color: var(--text-secondary); }
+    .hero-feat span:first-child { font-size: 1.2rem; }
+    .login-form-side { display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+    @media(max-width:768px){
+      .login-wrap { grid-template-columns: 1fr; }
+      .login-hero { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="login-wrap">
+  <!-- Hero -->
+  <div class="login-hero">
+    <div>
+      <div style="font-size:2.5rem;margin-bottom:12px;">⚡</div>
+      <h1>Welcome to<br><span>QuickPay</span></h1>
+    </div>
+    <p>Fast, secure, and seamless payment experiences — all in one place.</p>
+    <div class="hero-features">
+      <div class="hero-feat"><span>🔒</span><span>Bank-grade encryption</span></div>
+      <div class="hero-feat"><span>⚡</span><span>Instant UPI & card payments</span></div>
+      <div class="hero-feat"><span>📊</span><span>Real-time transaction history</span></div>
+      <div class="hero-feat"><span>📱</span><span>Works on all devices</span></div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="login-form-side">
+    <div class="glass-card" style="max-width:380px;">
+      <div style="font-size:2rem;margin-bottom:8px;">🔐</div>
+      <h2>Sign In</h2>
+      <p class="card-subtitle">Enter your credentials to continue</p>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉️</span>
+          <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="field-error" id="emailErr">Please enter a valid email address</div>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔑</span>
+          <input type="password" id="password" placeholder="Your password" autocomplete="current-password">
+          <button class="pass-toggle" onclick="togglePass('password', this)" title="Show/hide password">👁️</button>
+        </div>
+        <div class="field-error" id="passErr">Password is required</div>
+      </div>
+
+      <button class="btn btn-primary" id="loginBtn" onclick="login()">
+        <span id="loginText">Sign In</span>
+        <div class="btn-loader" id="loginLoader"></div>
+      </button>
+
+      <div class="status-msg" id="loginMsg"></div>
+
+      <div class="divider">or</div>
+      <div class="link-text">New here? <a href="signup.html">Create an account</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Redirect if already logged in
+  if (localStorage.getItem("loggedIn") === "true") window.location.href = "index.html";
+
+  function hash(str) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = (h << 5) - h + str.charCodeAt(i);
+    return h;
+  }
+
+  function togglePass(id, btn) {
+    const el = document.getElementById(id);
+    el.type = el.type === "password" ? "text" : "password";
+    btn.textContent = el.type === "password" ? "👁️" : "🙈";
+  }
+
+  function clearErrors() {
+    document.querySelectorAll('.field-error').forEach(e => e.classList.remove('show'));
+    document.querySelectorAll('input').forEach(e => e.classList.remove('error'));
+  }
+
+  function showFieldErr(id, errId) {
+    document.getElementById(id).classList.add('error');
+    document.getElementById(errId).classList.add('show');
+  }
+
+  function showMsg(type, text) {
+    const el = document.getElementById('loginMsg');
+    el.className = 'status-msg show status-' + type;
+    el.innerHTML = (type === 'error' ? '❌' : '✅') + ' ' + text;
+  }
+
+  function setLoading(on) {
+    const btn = document.getElementById('loginBtn');
+    const txt = document.getElementById('loginText');
+    const loader = document.getElementById('loginLoader');
+    btn.disabled = on;
+    txt.style.display = on ? 'none' : '';
+    loader.style.display = on ? 'block' : 'none';
+  }
+
+  function login() {
+    clearErrors();
+    const email = document.getElementById('email').value.trim();
+    const pass  = document.getElementById('password').value.trim();
+
+    let valid = true;
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFieldErr('email','emailErr'); valid = false; }
+    if (!pass) { showFieldErr('password','passErr'); valid = false; }
+    if (!valid) { document.querySelector('.glass-card').classList.add('shake'); setTimeout(()=>document.querySelector('.glass-card').classList.remove('shake'),400); return; }
+
+    const storedEmail = localStorage.getItem("email");
+    const storedPass  = localStorage.getItem("pass");
+
+    if (!storedEmail) { showMsg('error', 'No account found. Please sign up.'); return; }
+
+    setLoading(true);
+    setTimeout(() => {
+      if (email === storedEmail && hash(pass) == storedPass) {
+        localStorage.setItem("loggedIn", "true");
+        if (!localStorage.getItem("balance")) localStorage.setItem("balance", 5000);
+        showMsg('success', 'Login successful! Redirecting…');
+        setTimeout(() => window.location.href = "index.html", 900);
+      } else {
+        setLoading(false);
+        showMsg('error', 'Incorrect email or password.');
+        document.getElementById('password').value = '';
+      }
+    }, 1200);
+  }
+
+  // Enter key
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+</script>
+</body>
+</html>
